@@ -1,4 +1,4 @@
-# Ideas for RoadCraft: a road sweeper, a sand loader and a crew bus
+# Scripted vehicle ideas for RoadCraft: a road sweeper, a sand loader and a crew bus
 
 ![Road sweeper on the test map, with sand piles and the crew bus behind it](media/sweeper_and_bus.webp)
 
@@ -11,6 +11,14 @@ Example scripts for three vehicle ideas, tested in the RoadCraft Mod Editor:
 Videos: [sweeper and crew bus](https://www.youtube.com/watch?v=xxy2LvDKIyQ), [sand loader](https://www.youtube.com/watch?v=ElTZO3z0SLc)
 
 The scripts are examples to show how the idea plays. They are not meant as finished game code.
+
+| Folder | Vehicle |
+|---|---|
+| `azov-sweeper-rs100x` | Azov Road Sweeper RS-100X |
+| `kronenwerk-loader-sl000x` | Kronenwerk sand loader, on the game's own L-34 |
+| `paz-bus-cb100x` | Crew Bus CB-100X |
+
+`X` marks a version with scripts. Normal mods without scripts are published on saber.games.
 
 ## Why
 
@@ -29,7 +37,7 @@ Mods can already push stones away with a brush. Moving sand like this needs scri
 
 ## Sand sweeper
 
-[`sand-sweeper/prop_azov_sand_sweeper.ssc`](sand-sweeper/prop_azov_sand_sweeper.ssc)
+[`azov-sweeper-rs100x/prop_azov_sand_sweeper.ssc`](azov-sweeper-rs100x/prop_azov_sand_sweeper.ssc)
 
 | Mode | What it does |
 |---|---|
@@ -63,7 +71,7 @@ The brush sounds are set in the truck's settings: `addon_grader_dig_sand_start` 
 
 ![The L-34 with a bucket pours sand into a dump truck](media/loader_and_dump_truck.webp)
 
-[`loader-bucket/prop_l34_sand_bucket.ssc`](loader-bucket/prop_l34_sand_bucket.ssc) | Video: https://www.youtube.com/watch?v=ElTZO3z0SLc
+[`kronenwerk-loader-sl000x/prop_l34_sand_bucket.ssc`](kronenwerk-loader-sl000x/prop_l34_sand_bucket.ssc) | Video: https://www.youtube.com/watch?v=ElTZO3z0SLc
 
 The game's dozers push and flatten sand, but cannot pick it up. This script gives the L-34 a bucket, so leftover sand can be picked up and used again.
 
@@ -85,7 +93,7 @@ How it works:
 - `FindBed()` and `CheckBed()` look for a dump truck's load space under the edge. `PourIntoBed()` then raises the truck's own load, so the truck shows the sand and can tip it out as usual.
 - `ShowSand()` lets the sand in the bucket slide along the floor to the edge while the bucket tips. A full bucket has a round mound that is flat from half full. `ShowLumps()` drops loose lumps over the edge.
 - `mountUp` and `mountBack` set where the bucket hangs on the dozer's plate.
-- The bucket and the sand in it are our own models, made by the Blender scripts in [`loader-bucket/model`](loader-bucket/model). The script hides the game's blade under the ground.
+- The bucket and the sand in it are our own models, made by the Blender scripts in [`kronenwerk-loader-sl000x/model`](kronenwerk-loader-sl000x/model). The script hides the game's blade under the ground.
 
 Known limits:
 
@@ -97,9 +105,10 @@ Known limits:
 
 ## Crew bus
 
-[`crew-bus/prop_seated_workers.ssc`](crew-bus/prop_seated_workers.ssc)
+[`paz-bus-cb100x/prop_seated_workers.ssc`](paz-bus-cb100x/prop_seated_workers.ssc)
 
-- Seats copies of the game's driver figure in rows inside a vehicle. The bus uses 14.
+- Seats copies of the game's driver figure in rows inside a vehicle. The bus uses 8, one per bench.
+- `liveMirrors` switches the live mirror pictures on for the test game.
 - It also gives a test map some Service Tokens (`recallTokens`), because test maps start with none.
 - Recalling vehicles needs no script. The bus uses the same settings as the game's own Field Service Vehicle.
 
@@ -112,6 +121,9 @@ prop_seated_workers   =   {
    seatStep   =   0.44
    aisle   =   0.56
    skipSeats   =   2
+   emptyRightRows   =   2
+   liveMirrors   =   True
+   leftSingleX   =   0.72
    rowStep   =   0.8
    firstRowZ   =   1.05
    seatHeight   =   1.5

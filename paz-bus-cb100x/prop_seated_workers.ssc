@@ -1,5 +1,7 @@
 #file "prop_seated_workers.prop"
 import game.saves.player_profile
+import main.application_mode.application_mode_rb_simple
+import main.game_config_consts
 import main.game_session.game_session
 import main.global_typemap
 import math.transform
@@ -32,8 +34,14 @@ native class PropSeatedWorkers : PropBase
    [editor] var skipSeats : int = 0
    // The figure's right arm reaches far out. Above 0: only one worker per bench on the right side, this far from the middle, so the arm stays inside.
    [editor] var rightSingleX : float = 0.0
+   // The same for the left side.
+   [editor] var leftSingleX : float = 0.0
+   // The first rows with nobody on the right side: the space by a bus's door.
+   [editor] var emptyRightRows : int = 0
    // Test maps in the Mod Editor start with no Service Tokens: give at least this many, so the bus can recall vehicles. 0 = leave them alone.
    [editor] var recallTokens : int = 0
+   // The test game starts with the plain mirrors of the low quality setting: true switches the live picture on.
+   [editor] var liveMirrors : bool = false
    // They sit down one after another, so they do not all move in step.
    [editor] var delay : int = 370
 
@@ -51,6 +59,9 @@ native class PropSeatedWorkers : PropBase
       if recallTokens > 0
          GiveTokens()
       end
+      if liveMirrors and nextSeat == 0
+         GetGlobalStorage().Get<ApplicationModeRbSimple>().GetUserSystem().GetUserSettings().Set(GameConfigConsts.MIRROR_REFLECTIONS_ENABLED, true)
+      end
       var i = nextSeat + skipSeats
       nextSeat = nextSeat + 1
       if i >= rows * seatsPerRow
@@ -59,11 +70,19 @@ native class PropSeatedWorkers : PropBase
       var row = i / seatsPerRow
       var seat = i - row * seatsPerRow
       var x = (seat - (seatsPerRow - 1) * 0.5) * seatStep
+      if x < 0.0 and row < emptyRightRows
+         return
+      end
       if x < 0.0 and rightSingleX > 0.0
          if seat > 0
             return
          end
          x = -rightSingleX
+      elif x > 0.0 and leftSingleX > 0.0
+         if seat < seatsPerRow - 1
+            return
+         end
+         x = leftSingleX
       elif x > 0.0
          x = x + aisle * 0.5
       else

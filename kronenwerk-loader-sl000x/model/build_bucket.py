@@ -1,6 +1,7 @@
 """Builds a complete loader bucket for the L-34 (it takes the place of the game's blade), and preview pictures.
 Coordinates are the blade bone's own: x left, u up along the blade, f the way the blade faces. The bone's origin is the joint at the arms.
-usage: blender -b --factory-startup --python build_bucket.py -- <output folder>      -> l34_bucket_mod.blend"""
+usage: blender -b --factory-startup --python build_bucket.py -- <output folder>      -> l34_bucket_mod.blend
+An optional number after the folder sets how far the mounting frame reaches back; no pictures then."""
 import bpy, bmesh, math, sys
 from pathlib import Path
 from mathutils import Vector
@@ -90,7 +91,7 @@ slab(top - lean * .06, top + lean * .24, 1.05, .72, .03); slab(top + lean * .23,
 prism([(.585, .43), (.625, .46), (.60, .52), (.56, .49)], -W, W, 0, .004)                                 # stiff top edge
 for x in (-1.25, -.80, .80, 1.25): prism([(.20, .15), (.56, .395), (.52, .33), (.24, .10)], x - .012, x + .012, 0, .003)      # gussets behind the leaning top
 band([(-.42, .092), (-.34, .092), (-.30, .096)], .02, -W, W, 0)                                           # weld seam across the back
-BACK = -.46                               # mounting frame: reaches back to the dozer's plate, round the game's tilt cylinders
+BACK = float(sys.argv[sys.argv.index('--') + 2]) if len(sys.argv) > sys.argv.index('--') + 2 else -.46                               # mounting frame: reaches back to the dozer's plate, round the game's tilt cylinders
 for x in (-.62, -.42, .42, .62): prism([(.26, .15), (-.60, .09), (-.66, .05), (-.52, BACK), (.10, BACK), (.24, -.10)], x - .02, x + .02, 0, .004)
 for u in (-.50, .0): prism([(u, BACK - .02), (u + .10, BACK - .02), (u + .10, BACK + .03), (u, BACK + .03)], -.68, .68, 0, .005)      # two cross bars
 for s in (1, -1): disc((-.05, -.18), .055, *sorted((s * .38, s * .66)), 1)
@@ -116,6 +117,8 @@ for q in parts:
     q.name = q.data.name = 'l34_' + used.name; print('SHELL part', q.name, n)
 bpy.ops.outliner.orphans_purge(do_recursive=True)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'l34_bucket_mod.blend'), compress=False)
+
+if len(sys.argv) > sys.argv.index('--') + 2: sys.exit()      # built for another vehicle: no pictures
 
 # ---- pictures: with a simple stand-in for the game's blade, tilted as in carrying (55 degrees)
 S.render.engine = 'BLENDER_WORKBENCH'; S.display.shading.light, S.display.shading.color_type, S.display.shading.show_cavity = 'STUDIO', 'MATERIAL', True
