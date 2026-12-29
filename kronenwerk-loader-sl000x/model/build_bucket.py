@@ -121,6 +121,8 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'l34_bucket_mod.blend'), compress
 if len(sys.argv) > sys.argv.index('--') + 2: sys.exit()      # built for another vehicle: no pictures
 
 # ---- pictures: with a simple stand-in for the game's blade, tilted as in carrying (55 degrees)
+for p in S.render.bl_rna.properties:      # no private path of the .blend file inside the pictures
+    if p.identifier.startswith('use_stamp') and not p.is_readonly: setattr(S.render, p.identifier, False)
 S.render.engine = 'BLENDER_WORKBENCH'; S.display.shading.light, S.display.shading.color_type, S.display.shading.show_cavity = 'STUDIO', 'MATERIAL', True
 S.display.shading.show_shadows = S.display.shading.show_backface_culling = True; S.render.resolution_x, S.render.resolution_y = 900, 640; S.render.image_settings.file_format = 'JPEG'
 S.world = bpy.data.worlds.new('w'); S.world.color = (.75, .8, .85); S.view_settings.view_transform = 'Standard'

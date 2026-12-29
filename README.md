@@ -17,6 +17,7 @@ The scripts are examples to show how the idea plays. They are not meant as finis
 | `azov-sweeper-rs100x` | Azov Road Sweeper RS-100X |
 | `kronenwerk-loader-sl000x` | Kronenwerk sand loader, on the game's own L-34 |
 | `paz-bus-cb100x` | Crew Bus CB-100X |
+| `film-camera` | Not a vehicle: a camera for smooth video shots in the Mod Editor |
 
 `X` marks a version with scripts. Normal mods without scripts are published on saber.games.
 
@@ -131,6 +132,23 @@ prop_seated_workers   =   {
    recallTokens   =   10
 }
 ```
+
+## Film camera
+
+[`film-camera/film_camera.template.ssc`](film-camera/film_camera.template.ssc), [`film-camera/film_shots.py`](film-camera/film_shots.py)
+
+Moves the game's own free camera along a planned path and saves one picture per step, without the display. The game runs slowed down while it does that, so the video is smooth however slow the PC is.
+
+1. Write the shots into a file like [`example_shots.json`](film-camera/example_shots.json): where the vehicle stands, the camera's path in metres from the vehicle, what it looks at, and the seconds. A shot can also go around the vehicle in a circle.
+2. `python film_shots.py example_shots.json --out <folder>` writes `prop_film_camera.ssc`. It also tells you if a shot cuts off a part of the vehicle.
+3. Copy the four `prop_film_camera` files to `mods_source/ssl/film_camera/` and give the part `prop_film_camera` to one vehicle on the test map.
+4. Start the test game. After 25 seconds it films all shots by itself. Put the pictures together with any video program.
+
+Known limits:
+
+- It writes many pictures, 30 for each second of video.
+- Single pictures can come out damaged. Leave them out.
+- Moving vehicles are filmed in slow motion of the game and were not tested yet, only parked ones.
 
 ## Trying it
 

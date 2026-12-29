@@ -1,0 +1,135 @@
+#file "prop_film_camera.prop"
+import camera.camera
+import camera.camera_manager
+import camera.marketing_camera
+import main.application_mode.application_mode_rb_simple
+import main.global_typemap
+import math.transform
+import math.vector_3d
+import ssl.async_scheduler
+import ssl.lib.dbg_var
+import ssl.lib.global_engine
+import ssl.lib.global_engine_client
+import ssl.lib.logging
+import ssl.prop_base
+
+// Film help for the Mod Editor, not part of a mod. Written by film_shots.py from film_camera.template.ssc: change those, not this.
+// Moves the game's own free camera a small step for each picture and saves the picture without the display, so the film is smooth however slow the PC is. Lines "#F".
+[brand("prop_film_camera", ".prop")]
+native class PropFilmCamera : PropBase
+   constructor = delete
+
+   [editor] var wait : int = 25000
+
+   var scheduler : AsyncScheduler = new AsyncScheduler()
+   var cam : Camera
+   var shot : int = -1
+   var frame : int = 0
+   var part : int = 0
+   var clock : float = 0.0
+   var rest : int = 0
+   var folder : string = ""
+   var p1 : Vector3d
+   var p2 : Vector3d
+   var p3 : Vector3d
+   var a1 : Vector3d
+   var a2 : Vector3d
+   var turnFrom : float = 0.0
+   var turnTo : float = 0.0
+   var wide : float = 40.0
+   var frames : int = 0
+   var still : int = 0
+   var slow : float = 0.1
+
+   handler OnInitLevel()
+      scheduler.Delay(wait, Start)
+   end
+
+   handler OnTermLevel()
+      scheduler.CancelAll()
+   end
+
+   func Start()
+      cam = $globalStorage.Get<ApplicationModeRbSimple>().GetMarketingCamera().camera
+      GetCameraManager().SetActiveCamera(cam)
+      var display = DbgVarBoolCreate("ui/render UI")
+      display.Set(false)
+      Log("film", "%s", "#F start")
+      Next()
+      scheduler.EachFrame(Step)
+   end
+
+   func Next()
+      shot = shot + 1
+      frame = 0
+      part = 0
+      clock = 0.0
+      if shot >= /*COUNT*/
+         SetTimeSpeed(1.0)
+         var display = DbgVarBoolCreate("ui/render UI")
+         display.Set(true)
+         GetCameraManager().SetActivePrevCamera()
+         Log("film", "%s", "#F all done")
+         return
+      end
+      Load(shot)
+      cam.SetFov(wide)
+      SetTimeSpeed(slow)
+      Log("film", "%s", "#F shot " + (string)shot + " " + folder)
+   end
+
+   func Load(i : int)
+/*SHOTS*/
+   end
+
+   func Mix(a : Vector3d, b : Vector3d, k : float) : Vector3d
+      return V3Create(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k)
+   end
+
+   func Place()
+      var k = 0.0
+      if frame >= frames - still
+         k = 1.0
+      elif frame > still
+         k = (float)(frame - still) / (float)(frames - 2 * still)
+         k = k * k * (3.0 - 2.0 * k)
+      end
+      var at = p1
+      var look = Mix(a1, a2, k)
+      if turnFrom != turnTo
+         var t = Transform3dCreatePosDirUp(p1, null, null)
+         t.RotateAround(a1, V3Create(0.0, 1.0, 0.0), turnFrom + (turnTo - turnFrom) * k)
+         at = t.GetPosition()
+      else
+         at = Mix(Mix(p1, p2, k), Mix(p2, p3, k), k)
+      end
+      cam.SetTransform(Transform3dCreatePosDirUp(at, V3Create(look.x - at.x, look.y - at.y, look.z - at.z), V3Create(0.0, 1.0, 0.0)))
+   end
+
+   // a few frames to settle at a new place, then: place the camera, one frame later save the picture, and wait until the game's clock has reached the next one.
+   // GetElapsedTime is not slowed down with the game. Two pictures in a row: the game leaves out the second, so every second frame at most
+   func Step()
+      if shot >= /*COUNT*/
+         return
+      end
+      Place()
+      if part < 20
+         part = part + 1
+         return
+      end
+      clock = clock + GetElapsedTime() * slow
+      rest = rest + 1
+      if clock * /*FPS*/ < (float)frame or rest < 2
+         return
+      end
+      SaveScreenshot(ScreenshotSaveTarget.FILE, folder + (string)(10000 + frame), false, ScreenshotFormat.JPG)
+      rest = 0
+      if frame % 30 == 0
+         Log("film", "%s", "#F " + (string)frame + " clock " + (string)clock + " step " + (string)GetElapsedTime())
+      end
+      frame = frame + 1
+      if frame >= frames
+         Next()
+      end
+   end
+end

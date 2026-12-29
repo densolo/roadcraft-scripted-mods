@@ -1,0 +1,12 @@
+{
+ "vehicles": [
+  {"label": "truck", "at": [-110, -86], "turn": 0, "size": [2.8, 10]}
+ ],
+ "film": {
+  "ground": 34.7, "fps": 30,
+  "shots": [
+   {"name": "rise", "car": "truck", "p": [[15.5, 1.2, 9], [15.5, 7, 9]], "a": [0, 1.5, 0], "f": 50, "d": 3},
+   {"name": "half_circle", "car": "truck", "p": [[20, 2, 0]], "a": [1.5, 1.5, 0], "circle": [0, 180], "free": 0.6, "f": 50, "d": 4}
+  ]
+ }
+}
